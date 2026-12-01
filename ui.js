@@ -24,8 +24,8 @@ const ICON = {
   dc: '<path d="M3 12l4 4 8-8"/><path d="M11 16l1 1 9-9"/>',
   so: '<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4 6-.6z"/>',
   racks: '<path d="M5 3v18M19 3v18M5 8h14M5 13h14M5 18h14"/>',
-  boxOff: '<rect x="4" y="4" width="16" height="16" rx="3"/>',
-  boxOn: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l3 3 5-6"/>'
+  boxOff: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/>',
+  boxOn: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.3l2.8 2.8L16.2 9.4"/>'
 };
 
 // ---------------- state ----------------
