@@ -230,7 +230,7 @@ function soDetail(d, r) {
 function renderRacks(list) {
   const R = S.racks, me = S.user || {};
   const box = h('div', { class: 'dbody racks' });
-  box.append(h('div', { class: 'sect' }, kv('Checked in as', me.name || ''), kv('Ayudante status', me.ayudante ? t('Yes') : t('No'))));
+  box.append(h('div', { class: 'sect' }, kv('Checked in as', me.name || ''), kv(t('Has a helper (ayudante)'), me.ayudante ? t('Yes') : t('No'))));
   const notes = h('div', { class: 'sect pad' });
   if (specialTomorrow(S.master, S.today || todayISO())) notes.append(h('p', { class: 'rednote', text: 'Tienes un pedido especial!' }));
   notes.append(h('p', { class: 'rednote', text: 'Pon cantidad hasta las 8am' }));
@@ -330,7 +330,7 @@ export function openMenu() {
   if (S.user && S.user.email) m.append(h('div', { class: 'info' }, tGoogle(S.user.email)));
   if (S.lastErr) m.append(h('div', { class: 'errl' }, S.lastErr));
   const ay = !!(S.user && S.user.ayudante);
-  m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; setAyudante(!ay).then(() => toast(ay ? 'Ayudante: No' : 'Ayudante: Yes')).catch(e => toast(e.net ? 'No connection. Try again.' : e.message)); } }, 'Ayudante: ' + t(ay ? 'Yes' : 'No') + ' → ' + t(ay ? 'No' : 'Yes')),
+  m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; setAyudante(!ay).then(() => toast(ay ? 'Helper: No' : 'Helper: Yes')).catch(e => toast(e.net ? 'No connection. Try again.' : e.message)); } }, t('Helper (ayudante)') + ': ' + t(ay ? 'Yes' : 'No') + ' → ' + t(ay ? 'No' : 'Yes')),
     h('button', { type: 'button', onclick: () => { m.hidden = true; applyLang(getLang() === 'es' ? 'en' : 'es'); } }, t('Language') + ': ' + (getLang() === 'es' ? 'Español → English' : 'English → Español')),
     h('button', { type: 'button', onclick: () => { m.hidden = true; showUsers(); } }, t('Current users')),
     h('button', { type: 'button', onclick: () => { m.hidden = true; showFeedback(false); } }, t('Give feedback')),
@@ -342,7 +342,7 @@ export function openMenu() {
 }
 function renderWho() {
   const w = $('#whoami'); w.textContent = ''; w.hidden = !S.user;
-  if (S.user) w.append(h('b', {}, S.user.name + (S.user.ayudante ? ' · Ayudante' : '')), S.user.email ? h('span', {}, S.user.email) : null);
+  if (S.user) w.append(h('b', {}, S.user.name + (S.user.ayudante ? ' · ' + t('with helper') : '')), S.user.email ? h('span', {}, S.user.email) : null);
 }
 let raf = 0;
 function renderAll() { renderWho(); renderDup(); renderTabs(); renderChips(); renderList(); renderDetail(); renderPill(); const u = S.user && S.user.name; $('#userInit').textContent = u ? u[0].toUpperCase() : '?'; }

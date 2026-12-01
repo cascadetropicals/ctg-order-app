@@ -24,10 +24,10 @@ const ES = {
   'Partially picked qty must be smaller than Order Qty': 'La cantidad parcial debe ser menor que la cantidad de orden',
   'This row changed in the sheet. Nothing was saved. Please tap again.': 'Esta fila cambió en la hoja. No se guardó nada. Toca otra vez.',
   'This special order changed in the sheet. Nothing was saved. Please tap again.': 'Este pedido especial cambió en la hoja. No se guardó nada. Toca otra vez.',
-  'Checked in as': 'Registrado como', 'Ayudante status': 'Ayudante',
+  'Checked in as': 'Registrado como', 'Has a helper (ayudante)': 'Tiene ayudante', 'with helper': 'con ayudante', 'Helper (ayudante)': 'Ayudante', 'Helper: Yes': 'Ayudante: Sí', 'Helper: No': 'Ayudante: No',
   // login
   'Order picking for the CTG team': 'Sacar pedidos para el equipo CTG', 'Who is working?': '¿Quién está trabajando?', 'Choose your name…': 'Elige tu nombre…', 'Other name…': 'Otro nombre…',
-  'Your name': 'Tu nombre', 'e.g. Maria': 'p. ej. María', 'Are you an ayudante today?': '¿Eres ayudante hoy?', 'Then sign in with Google': 'Ahora inicia sesión con Google',
+  'Your name': 'Tu nombre', 'e.g. Maria': 'p. ej. María', 'Do you have a helper (ayudante) today?': '¿Tienes ayudante hoy?', 'Then sign in with Google': 'Ahora inicia sesión con Google',
   'Continue': 'Continuar', 'Please choose your name first, then sign in with Google.': 'Primero elige tu nombre y luego inicia sesión con Google.',
   'No connection. Try again.': 'Sin conexión. Inténtalo de nuevo.', 'Could not sign in': 'No se pudo iniciar sesión', 'New day: please sign in again.': 'Nuevo día: inicia sesión otra vez.',
   'Please choose your name.': 'Elige tu nombre.', 'Google sign-in failed. Please try again.': 'Falló el inicio de sesión con Google. Inténtalo de nuevo.',
