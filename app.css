@@ -9,14 +9,26 @@
   --blue:#2159bd;--blue-tint:#e2ecfb;--pink:#ac2f78;--pink-tint:#f7e3ef;--amber:#a86a0c;--amber-tint:#fbefd6;
   --font:'Figtree',system-ui,sans-serif;--display:'Bricolage Grotesque',var(--font);
   --nav-h:64px;--top-h:60px;--tab-h:48px;
+  --on-solid:#ffffff;
 }
-@media (prefers-color-scheme:dark){:root{
+/* Theme: automatic (follows the device), or forced with <html data-theme="light|dark"> from the menu */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --paper:#101713;--surface:#18211c;--ink:#eaf1ec;--ink-2:#b4c2b9;--ink-3:#8a9a90;
   --line:#2b3831;--line-2:#222d27;
   --spruce:#4fb58f;--spruce-press:#3a9677;--on-spruce:#06130d;--spruce-tint:#1c3329;
   --green:#5ccf93;--green-tint:#18352a;--red:#ff7b6b;--red-tint:#3a1d19;
   --blue:#7aa7ff;--blue-tint:#1b2a47;--pink:#ff8ac3;--pink-tint:#3a1c2d;--amber:#e8b24a;--amber-tint:#3a2d12;
+  --on-solid:#0b1410;
 }}
+:root[data-theme=dark]{color-scheme:dark;
+  --paper:#101713;--surface:#18211c;--ink:#eaf1ec;--ink-2:#b4c2b9;--ink-3:#8a9a90;
+  --line:#2b3831;--line-2:#222d27;
+  --spruce:#4fb58f;--spruce-press:#3a9677;--on-spruce:#06130d;--spruce-tint:#1c3329;
+  --green:#5ccf93;--green-tint:#18352a;--red:#ff7b6b;--red-tint:#3a1d19;
+  --blue:#7aa7ff;--blue-tint:#1b2a47;--pink:#ff8ac3;--pink-tint:#3a1c2d;--amber:#e8b24a;--amber-tint:#3a2d12;
+  --on-solid:#0b1410;
+}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--paper);color:var(--ink);font:400 16px/1.35 var(--font);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
@@ -288,8 +300,7 @@ button{cursor:pointer}
 .bigbox svg{width:40px;height:40px;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .bigbox svg rect{stroke:var(--ink-3);stroke-width:1.8;fill:var(--surface)}
 .bigbox.on svg rect{stroke:var(--green);fill:var(--green)}
-.bigbox svg path{stroke:#fff;stroke-width:2.4}
-@media (prefers-color-scheme:dark){.bigbox.on svg path{stroke:#0b1410}}
+.bigbox svg path{stroke:var(--on-solid);stroke-width:2.4}
 .bigbox:active svg{transform:scale(.92)}
 .tile .bigbox{width:40px;height:40px}.tile .bigbox svg{width:32px;height:32px}
 .tile[aria-checked=true]{background:var(--green-tint)}
@@ -307,8 +318,7 @@ button{cursor:pointer}
 .row .code{color:var(--ink-3)}
 .btn.partbtn{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:var(--line-2);color:var(--ink-2);font:700 17px var(--font)}
 .btn.partbtn:active{background:var(--line)}
-.btn.fullbtn{flex:0 0 auto;min-height:48px;font-size:14px;padding:0 12px;white-space:normal;max-width:130px;line-height:1.15;background:var(--blue);border-color:var(--blue);color:#fff}
-@media (prefers-color-scheme:dark){.btn.fullbtn{color:#0b1410}}
+.btn.fullbtn{flex:0 0 auto;min-height:48px;font-size:14px;padding:0 12px;white-space:normal;max-width:130px;line-height:1.15;background:var(--blue);border-color:var(--blue);color:var(--on-solid)}
 .orow .t1{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
 .orow .t2{white-space:normal;flex-wrap:wrap;row-gap:4px}
 .orow .t2 .subs{flex-wrap:wrap;white-space:normal}

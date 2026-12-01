@@ -67,7 +67,7 @@ async function setup() {
       try { await login(nameVal(), ay, r.credential); await enter(true); }
       catch (er) { $('#loginErr').textContent = er.net ? t('No connection. Try again.') : (er.message || t('Could not sign in')); }
     } });
-    const dark = matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    const th = document.documentElement.dataset.theme, dark = th ? th === 'dark' : (matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     const gw = Math.max(220, Math.min(380, ($('#loginForm').clientWidth || 340) - 44));
     window.google.accounts.id.renderButton($('#gbtn'), { theme: dark ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'left', width: gw });
     $('#loginGo').hidden = true; $('#gbox').hidden = !nameVal();

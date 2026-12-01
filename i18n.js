@@ -33,7 +33,7 @@ const ES = {
   'Please choose your name.': 'Elige tu nombre.', 'Google sign-in failed. Please try again.': 'Falló el inicio de sesión con Google. Inténtalo de nuevo.',
   'Is this you?': '¿Eres tú?', 'Signed in as': 'Sesión de', 'Yes, I am': 'Sí, soy', 'No, switch user': 'No, cambiar de usuario',
   // menu / reports
-  'Language': 'Idioma', 'Current users': 'Usuarios conectados', 'Give feedback': 'Dar opinión', 'Devices and names': 'Dispositivos y nombres', 'Refresh now': 'Actualizar ahora', 'Switch user': 'Cambiar de usuario',
+  'Language': 'Idioma', 'Theme': 'Tema', 'Automatic': 'Automático', 'Light': 'Claro', 'Dark': 'Oscuro', 'Current users': 'Usuarios conectados', 'Give feedback': 'Dar opinión', 'Devices and names': 'Dispositivos y nombres', 'Refresh now': 'Actualizar ahora', 'Switch user': 'Cambiar de usuario',
   'This account is already logged in': 'Esta cuenta ya está conectada', 'already logged in on another device today': 'ya está conectada en otro dispositivo hoy', 'Continue anyway?': '¿Continuar de todos modos?',
   'Yes, continue': 'Sí, continuar', 'No, sign out': 'No, salir', 'since': 'desde', 'you': 'tú', 'Logged in': 'Conectado', 'last seen': 'visto', 'No one logged in yet today.': 'Nadie se ha conectado hoy.',
   'Same account logged in on more than one device': 'La misma cuenta está conectada en más de un dispositivo', '⚠ This account is logged in on more than one device': '⚠ Esta cuenta está conectada en más de un dispositivo', 'tap to see': 'toca para ver',

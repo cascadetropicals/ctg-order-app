@@ -1,6 +1,6 @@
 // Rendering: tabs, zone chips, lists, detail pane, menu, reports, feedback popup.
 import * as api from './api.js';
-import { S, subscribe, togglePicked, toggleDC, setPart, setNote, setMaster, markFull, setRacks, setSetting, logout, refreshNow, presence, myDup, setAyudante } from './store.js';
+import { S, setWantMaster, refreshMaster, subscribe, togglePicked, toggleDC, setPart, setNote, setMaster, markFull, setRacks, setSetting, logout, refreshNow, presence, myDup, setAyudante } from './store.js';
 import { ZONES, zoneById, SORTS, dcFilter, isExpensive, qtyLeft, soList, soWeeks, soSort, soColor, isTrue, specialTomorrow } from './views.js';
 import { fmtNum, norm, todayISO } from './format.js';
 import { CONFIG } from './config.js';
@@ -31,6 +31,7 @@ const ICON = {
 // ---------------- state ----------------
 const U = { tab: 'pick', zone: 'todos', sel: null, q: '', limit: 80, rows: [] };
 try { const v = JSON.parse(localStorage.getItem('oa_ui') || '{}'); if (v.tab) U.tab = v.tab; if (v.zone) U.zone = v.zone; } catch (e) { /* ignore */ }
+setWantMaster(U.tab === 'so');
 const keepUI = () => { try { localStorage.setItem('oa_ui', JSON.stringify({ tab: U.tab, zone: U.zone })); } catch (e) { /* ignore */ } };
 const wide = () => matchMedia('(min-width:900px)').matches;
 const TABS = [{ id: 'pick', name: 'Picking', icon: ICON.pick }, { id: 'dc', name: 'Double Check', icon: ICON.dc }, { id: 'so', name: 'Special Order', icon: ICON.so }, { id: 'racks', name: 'Add Racks', icon: ICON.racks }];
@@ -60,6 +61,7 @@ function renderTabs() {
     svg(tb.icon), h('span', { class: 'lb', text: tb.name }), c[tb.id] ? h('span', { class: 'n', text: fmtNum(c[tb.id][0]) + '/' + fmtNum(c[tb.id][1]) }) : null)));
 }
 function go(id) {
+  if (id === 'so' && U.tab !== 'so') { setWantMaster(true); refreshMaster(); } else if (id !== 'so') setWantMaster(false);
   U.tab = id; U.sel = null; U.q = ''; U.limit = 80; $('#search').value = ''; $('#clearSearch').hidden = true; keepUI();
   $('#app').classList.remove('phone-detail'); renderAll(); $('#list').scrollTop = 0;
 }
@@ -331,6 +333,7 @@ export function openMenu() {
   if (S.lastErr) m.append(h('div', { class: 'errl' }, S.lastErr));
   const ay = !!(S.user && S.user.ayudante);
   m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; setAyudante(!ay).then(() => toast(ay ? 'Helper: No' : 'Helper: Yes')).catch(e => toast(e.net ? 'No connection. Try again.' : e.message)); } }, t('Helper (ayudante)') + ': ' + t(ay ? 'Yes' : 'No') + ' → ' + t(ay ? 'No' : 'Yes')),
+    h('button', { type: 'button', onclick: () => { m.hidden = true; setTheme(nextTheme()); } }, t('Theme') + ': ' + t(THEME_NAME[getTheme()]) + ' → ' + t(THEME_NAME[nextTheme()])),
     h('button', { type: 'button', onclick: () => { m.hidden = true; applyLang(getLang() === 'es' ? 'en' : 'es'); } }, t('Language') + ': ' + (getLang() === 'es' ? 'Español → English' : 'English → Español')),
     h('button', { type: 'button', onclick: () => { m.hidden = true; showUsers(); } }, t('Current users')),
     h('button', { type: 'button', onclick: () => { m.hidden = true; showFeedback(false); } }, t('Give feedback')),
@@ -366,6 +369,15 @@ export function mount() {
   fbNoteDay(); setInterval(fbTick, FB.CHECK_MS);
 }
 export const refreshUI = () => renderAll();
+// ---------------- theme (menu): Automatic follows the device, Light / Dark force it; saved per device ----------------
+const THEME_NAME = { auto: 'Automatic', light: 'Light', dark: 'Dark' };
+const getTheme = () => { try { const v = localStorage.getItem('oa_theme'); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } };
+const nextTheme = () => ({ auto: 'light', light: 'dark', dark: 'auto' }[getTheme()]);
+function setTheme(v) {
+  try { if (v === 'auto') localStorage.removeItem('oa_theme'); else localStorage.setItem('oa_theme', v); } catch (e) { /* ignore */ }
+  if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
+  toast(t('Theme') + ': ' + t(THEME_NAME[v]));
+}
 export function translateStatic() {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('[data-tp]').forEach(e => { e.setAttribute('placeholder', t(e.dataset.tp)); });

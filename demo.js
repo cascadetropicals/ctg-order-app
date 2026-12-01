@@ -35,6 +35,7 @@ export async function handle(action, body) {
   if (action === 'login') { if (!body.name) return { error: 'Please choose your name.' }; users[body.name] = !!body.ayudante; return { token: 'demo', name: body.name, email: 'tablet@example.com', ayudante: !!body.ayudante }; }
   if (action === 'checkin') return { token: 'demo', ayudante: !!body.ayudante };
   if (action === 'ping') return { ver: 'v' + seq };
+  if (action === 'live') return JSON.parse(JSON.stringify({ ver: 'v' + seq, blanca: rows, settings, racks, today: new Date().toISOString().slice(0, 10), ...(body.master ? { master } : {}) }));
   if (action === 'load') return JSON.parse(JSON.stringify({ ver: 'v' + seq, blanca: rows, master, settings, racks, names: [], today: new Date().toISOString().slice(0, 10) }));
   if (action === 'save') {
     const results = (body.ops || []).map(op => {

@@ -20,13 +20,22 @@ const saveQ = () => LS.set('oa_q', S.queue);
 
 // ---------- loading ----------
 function ingest(res) {
-  S.blanca = res.blanca || []; S.master = res.master || []; S.racks = res.racks || {}; S.settings = res.settings || {};
-  S.today = res.today || ''; S.ver = res.ver || ''; S.masterErr = res.masterErr || ''; S.loaded = true;
+  S.blanca = res.blanca || []; S.racks = res.racks || {}; S.settings = res.settings || {};
+  if (res.master || !('master' in res) && res.full) { S.master = res.master || []; S.masterErr = res.masterErr || ''; }
+  S.today = res.today || ''; S.ver = res.ver || ''; S.loaded = true;
   if (res.names && res.names.length) { S.names = res.names; LS.set('oa_names', res.names); }
   for (const op of S.queue) applyLocal(op); // not-yet-saved edits stay visible on top of fresh data
 }
 export async function loadAll() {
   const res = await api.call('load', {}, S.user && S.user.token);
+  if (res.error) throw new Error(res.error);
+  res.full = true; ingest(res); emit('data');
+}
+// fast refresh: order lines (+ special orders only when that tab is open)
+export let wantMaster = false;
+export const setWantMaster = v => { wantMaster = !!v; };
+async function loadLive() {
+  const res = await api.call('live', { master: wantMaster }, S.user && S.user.token);
   if (res.error) throw new Error(res.error);
   ingest(res); emit('data');
 }
@@ -109,7 +118,7 @@ export const setRacks = patch => enqueue({ t: 'racks', patch });
 export const setSetting = (k, v) => enqueue({ t: 'setting', k, v });
 
 // ---------- queue flush ----------
-let flushing = false, backoff = 0, timer = null, pollT = null, fullT = null;
+let flushing = false, backoff = 0, timer = null, pollT = null, fullT = null, polling = false;
 export function kick() { if (flushing) return; clearTimeout(timer); timer = setTimeout(flush, backoff); }
 async function flush() {
   if (flushing || !S.queue.length || !S.user) { if (!S.queue.length) setStatus(navigator.onLine === false ? 'offline' : 'saved'); return; }
@@ -137,14 +146,17 @@ async function flush() {
 }
 
 // ---------- polling ----------
+let presT = 0;
 async function poll() {
-  if (document.hidden || flushing || S.queue.length || !S.user) return;
+  if (polling || document.hidden || flushing || S.queue.length || !S.user) return;
+  polling = true;
   try {
     const r = await api.call('ping', {}, S.user.token);
-    if (r.ver && r.ver !== S.ver) await loadAll();
-    await presence('ping');
+    if (r.ver && r.ver !== S.ver && !S.queue.length) await loadLive();
+    if (Date.now() - presT > 25000) { presT = Date.now(); await presence('ping'); } // who is signed in: every 25 s is enough
     if (S.status === 'offline') setStatus('saved');
   } catch (e) { if (e.auth) logout(); else setStatus('offline'); }
+  polling = false;
 }
 export function start() {
   stop();
@@ -154,6 +166,7 @@ export function start() {
   kick();
 }
 const onVis = () => { if (!document.hidden && S.user) { poll(); kick(); } };
+export const refreshMaster = () => { if (S.user && !S.queue.length) loadLive().catch(() => {}); };
 const onOnline = () => { backoff = 0; kick(); poll(); };
 export function stop() { clearInterval(pollT); clearInterval(fullT); }
 export const refreshNow = async () => { try { await flush(); await loadAll(); setStatus('saved'); } catch (e) { setStatus(e.net ? 'offline' : 'err', e.message); } };
