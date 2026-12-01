@@ -4,5 +4,5 @@ export const CONFIG = {
   POLL_SECONDS: 25,
   FULL_RELOAD_SECONDS: 300,
   APP_NAME: 'Order CTG',
-  VERSION: 'orderctg-v2'
+  VERSION: 'orderctg-v3'
 };

@@ -28,7 +28,7 @@ button{cursor:pointer}
 .top{display:flex;align-items:center;justify-content:space-between;padding:0 14px;padding-top:env(safe-area-inset-top);background:var(--spruce);color:var(--on-spruce)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand h1{font:700 20px/1 var(--display);margin:0;letter-spacing:.2px}
-.logo{width:28px;height:28px;border-radius:8px;background:#fff url(icon.svg) center/cover}
+.logo{width:28px;height:28px;border-radius:8px;background:#fff url(icon.svg?v=2) center/cover}
 .logo.big{width:64px;height:64px;border-radius:16px}
 .top-r{display:flex;align-items:center;gap:6px}
 .icon-btn{min-width:44px;min-height:44px;border:0;border-radius:999px;background:transparent;color:inherit;display:inline-grid;place-items:center}
