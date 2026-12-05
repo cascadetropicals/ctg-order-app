@@ -4,5 +4,5 @@ export const CONFIG = {
   POLL_SECONDS: 5, // several people pick at once: check for their changes every 5 s while the app is on screen
   FULL_RELOAD_SECONDS: 300,
   APP_NAME: 'Order CTG',
-  VERSION: 'orderctg-v10'
+  VERSION: 'orderctg-v11'
 };

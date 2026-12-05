@@ -56,6 +56,7 @@ export async function handle(action, body) {
   }
   if (action === 'presence') return { users: [] };
   if (action === 'session') return { ok: true };
+  if (action === 'printLabel') { (globalThis.__labels = globalThis.__labels || []).push({ r: body.r, code: body.code, qty: body.qty }); return { ok: true, qty: body.qty }; }
   if (action === 'sessionReport') return { today: new Date().toISOString().slice(0, 10), devices: [] };
   if (action === 'feedbackCfg') return { q: [{ id: 'q1', type: 'scale', text: 'The app is easy to use.' }, { id: 'q2', type: 'scale', text: 'The app helps me do my work.' }, { id: 'q3', type: 'text', max: 500, text: 'Anything we should change or add? (optional)' }], scale: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'] };
   if (action === 'feedback') return { ok: true };

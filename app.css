@@ -384,6 +384,7 @@ button{cursor:pointer}
 .trow .c-go{color:var(--ink-3);font-size:18px;padding:0}
 .trow .c-ic{padding:0;display:flex;justify-content:center}
 .trow .partbtn{min-width:30px;min-height:30px;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:var(--line-2);color:var(--ink-2);font:700 14px var(--font)}
+.trow button.tagic{border:0;background:transparent;padding:0;min-width:34px;min-height:34px;display:inline-grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .trow .tagic svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round}
 .trow .tagic{display:inline-grid;place-items:center}
 .trow.grey .c{color:var(--ink-3)}
@@ -396,3 +397,6 @@ button{cursor:pointer}
 .sorow .c-note{color:var(--ink-2)}
 .list .grp{position:sticky;left:0}
 .sorow .so-yellow{color:var(--amber)}.sorow .so-blue{color:var(--blue)}.sorow .so-green{color:var(--green)}
+
+.labelask{display:grid;gap:14px;padding:14px 16px 18px}.labelask .hint{margin:0;padding:0;font-weight:700}
+.labelask .stepper input{text-align:center;font-size:22px;font-weight:700}

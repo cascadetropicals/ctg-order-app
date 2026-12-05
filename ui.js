@@ -106,7 +106,7 @@ function blancaRow(r, mode) {
   const partOpen = num(r.part) > 0 && !r.picked, isDc = mode === 'dc';
   const done = isDc ? r.dc : r.picked;
   const who = isDc ? (r.dc && r.dBy ? r.dBy : '') : (r.picked ? pickedText(r) : '');
-  const first = isDc ? h('span', { class: 'c c-ic' }, h('span', { class: 'tagic', title: 'Print label', 'aria-hidden': 'true' }, svg(ICON.tag)))
+  const first = isDc ? h('span', { class: 'c c-ic' }, h('button', { class: 'tagic', type: 'button', title: 'Print label', 'aria-label': 'Print label', onclick: e => { e.stopPropagation(); askLabels(r); } }, svg(ICON.tag)))
     : h('span', { class: 'c c-ic' }, !r.picked ? h('button', { class: 'partbtn', type: 'button', 'aria-label': 'Pick partial qty', title: 'Pick partial qty', onclick: e => { e.stopPropagation(); select(r.r); } }, svg(ICON.dc)) : null);
   const box = h('span', { class: 'c c-box' }, bigBox(done, isDc ? 'Double Check' : 'Picked', () => (isDc ? toggleDC(r) : togglePicked(r))));
   const qtyTxt = fmtNum(r.qty) + (partOpen ? ' (' + t('Left') + ' ' + fmtNum(qtyLeft(r)) + ')' : '');
@@ -144,6 +144,32 @@ const svg2 = on => h('span', { class: 'bigbox on' }, svg(on ? ICON.boxOn : ICON.
 function soHead() {
   const c = (cls, txt) => { const e = h('span', { class: 'c ' + cls }); e.textContent = t(txt); return e; };
   return h('div', { class: 'thead sohead', role: 'presentation' }, c('c-box', 'CTG Picked'), c('c-desc', 'Size - Sales Name'), c('c-note', 'Picking Notes'), c('c-qty', 'Quantity ordered'), c('c-chk', 'CTG Approval'), c('c-chk', 'CTG Tied Off'), c('c-qty', 'CTG Qty Picked'), c('c-go', ''));
+}
+// ---------------- print labels (Double Check) ----------------
+// Same label as AppSheet's blue tag button: the server adds the row to "CTG order labels" and the existing label script writes the file for the printer.
+let labelBusy = false;
+function askLabels(r) {
+  let n = 1;
+  const inp = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '200', step: '1', value: '1', 'aria-label': 'How many labels?' });
+  const read = () => { const v = Math.floor(Number(inp.value)); return v >= 1 && v <= 200 ? v : 0; };
+  const bump = d => { n = Math.min(200, Math.max(1, (read() || n) + d)); inp.value = String(n); };
+  let close = () => {};
+  const go = h('button', { class: 'btn primary big', type: 'button', onclick: async () => {
+    const q = read(); if (!q) { inp.focus(); toast('Choose 1 to 200 labels.'); return; }
+    if (labelBusy) return; labelBusy = true; go.disabled = true; go.textContent = t('Sending…');
+    try {
+      const res = await api.call('printLabel', { r: r.r, code: r.code, qty: q }, S.user.token);
+      if (res && res.ok) { close(); toast(fmtNum(q) + ' ' + t('labels sent') + ': ' + r.desc); }
+      else { go.disabled = false; go.textContent = t('Print'); toast(res && res.error === 'changed' ? 'This row changed in the sheet. Nothing was printed. Please try again.' : (res && res.error) || 'Could not print. Try again.'); }
+    } catch (e) { go.disabled = false; go.textContent = t('Print'); toast(e.auth ? 'Please sign in again.' : e.net ? 'No connection. Nothing was printed. Try again.' : e.message); }
+    finally { labelBusy = false; }
+  } }, t('Print'));
+  const body = h('div', { class: 'body labelask' },
+    h('p', { class: 'hint', text: r.desc }),
+    h('div', { class: 'fld' }, h('span', { text: 'How many labels?' }), h('div', { class: 'stepper' }, h('button', { class: 'btn', type: 'button', 'aria-label': 'Less', onclick: () => bump(-1) }, '−'), inp, h('button', { class: 'btn', type: 'button', 'aria-label': 'More', onclick: () => bump(1) }, '+'))),
+    go);
+  close = sheetOpen('Print label', body);
+  setTimeout(() => { inp.focus(); inp.select(); }, 50);
 }
 let io = null;
 function renderList() {
