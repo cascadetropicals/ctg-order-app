@@ -24,6 +24,7 @@ const ICON = {
   dc: '<path d="M3 12l4 4 8-8"/><path d="M11 16l1 1 9-9"/>',
   so: '<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4 6-.6z"/>',
   racks: '<path d="M5 3v18M19 3v18M5 8h14M5 13h14M5 18h14"/>',
+  leaf: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/>',
   boxOff: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/>',
   boxOn: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.3l2.8 2.8L16.2 9.4"/>'
 };
@@ -100,6 +101,10 @@ const pickedText = r => r.pBy ? tPicked(r.pBy) : '';
 function bigBox(on, label, onclick) {
   return h('button', { class: 'bigbox ' + (on ? 'on' : 'off'), type: 'button', role: 'checkbox', 'aria-checked': on, 'aria-label': label, title: label, onclick: e => { e.stopPropagation(); onclick(); } }, svg(on ? ICON.boxOn : ICON.boxOff));
 }
+function pickBtn(on, isDc, run) {
+  const label = (on ? '✓ ' : '') + (isDc ? 'Double Check' : on ? 'Picked' : 'Pick'); // always English, also in Spanish
+  return h('button', { class: 'btn quick ' + (on ? 'isdone' : 'primary'), type: 'button', 'aria-pressed': on, title: on ? t('Tap to undo') : label, onclick: e => { e.stopPropagation(); run(); } }, label);
+}
 function blancaRow(r, mode) {
   const partOpen = num(r.part) > 0 && !r.picked, isDc = mode === 'dc';
   const subs = [h('b', { class: 'qty', text: (U.zone === 'falta' && !isDc ? t('Order qty') : 'QTY') + ' ' + fmtNum(r.qty) })];
@@ -113,11 +118,11 @@ function blancaRow(r, mode) {
   const done = isDc ? r.dc : r.picked;
   const partBtn = !isDc && !r.picked ? h('button', { class: 'btn small partbtn', type: 'button', 'aria-label': 'Pick partial qty', title: 'Pick partial qty', onclick: e => { e.stopPropagation(); select(r.r); } }, '½') : null;
   return h('div', { class: 'row orow' + (done ? ' done' : '') + (isDc && r.dc ? ' grey' : ''), role: 'listitem', 'data-k': String(r.r), 'aria-selected': U.sel === r.r,
-    onclick: () => (isDc ? toggleDC(r) : togglePicked(r)) },
+    onclick: () => select(r.r) },
     h('div', { class: 'sz', text: r.size || '–' }),
     h('div', { class: 'tx' }, h('div', { class: 't1 big' + (isExpensive(r) ? ' exp' : '') + (partOpen ? ' partial' : ''), text: r.desc }),
       h('div', { class: 't2' }, h('span', { class: 'subs' }, subs), tags)),
-    partBtn, bigBox(done, isDc ? 'Double Check' : 'Picked', () => (isDc ? toggleDC(r) : togglePicked(r))));
+    partBtn, pickBtn(done, isDc, () => (isDc ? toggleDC(r) : togglePicked(r))));
 }
 const num = v => (v === '' || v == null ? 0 : Number(v));
 function soRow(r) {
@@ -185,14 +190,24 @@ const kv = (k, v) => (v === '' || v == null ? null : h('div', { class: 'kv' }, h
 function toggleTile(label, on, onclick) {
   return h('button', { class: 'tile', type: 'button', role: 'switch', 'aria-checked': on, onclick }, h('span', { text: label }), h('span', { class: 'bigbox ' + (on ? 'on' : 'off') }, svg(on ? ICON.boxOn : ICON.boxOff)));
 }
+function plantPhoto(r) {
+  const f = S.images && S.images[r.code], url = f ? (/^(https:|data:)/.test(f) ? f : (S.imgBase || '') + f) : '';
+  const box = h('div', { class: 'photo' });
+  const none = () => { box.textContent = ''; box.classList.add('none'); box.append(svg(ICON.leaf), h('small', { text: t('No photo yet') })); };
+  if (!url) { none(); return box; }
+  const img = h('img', { alt: r.desc, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+  img.onerror = none; img.src = url; box.append(img);
+  return box;
+}
 function renderDetail() {
   const d = $('#detailpane'); d.textContent = '';
   const r = U.sel == null ? null : (U.tab === 'so' ? S.master : S.blanca).find(x => x.r === U.sel);
-  if (!r || U.tab === 'racks') { d.append(h('div', { class: 'empty' }, h('b', { text: U.tab === 'so' ? 'Select a special order' : 'Tap ½ to pick a partial qty' }), h('p', { text: U.tab === 'so' ? 'Details and edits appear here.' : 'Tap a row to mark it picked.' }))); return; }
+  if (!r || U.tab === 'racks') { d.append(h('div', { class: 'empty' }, h('b', { text: U.tab === 'so' ? 'Select a special order' : 'Tap ½ to pick a partial qty' }), h('p', { text: U.tab === 'so' ? 'Details and edits appear here.' : 'Tap a row to see its photo and details.' }))); return; }
   if (U.tab === 'so') return soDetail(d, r);
   d.append(h('div', { class: 'dhead' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Back', onclick: back }, '←'),
     h('div', { class: 'ttl' }, r.desc, h('small', { text: [r.size, r.pn].filter(Boolean).join(' · ') }))));
   const body = h('div', { class: 'dbody' });
+  body.append(plantPhoto(r));
   const err = h('p', { class: 'err', role: 'alert' });
   const qty = h('div', { class: 'sect' }, h('h3', { text: 'Pick partial qty' }),
     h('div', { class: 'kv big' }, h('span', { text: 'Order qty' }), h('b', { text: fmtNum(r.qty) })),
@@ -409,20 +424,51 @@ function fbDue() {
 }
 window.__fbTest = { FB, fbDue: () => fbDue() };
 function fbTick() { if (fbDue()) showFeedback(true); }
+const FB_MAX_PHOTOS = 3, FB_EDGE = 1400, FB_QUALITY = 0.78;
+// shrink a picture to a JPEG (longest side 1,400 px, white background) and return it as a data URL
+function fbCompress(file) {
+  return new Promise((resolve, reject) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        const k = Math.min(1, FB_EDGE / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), hh = Math.max(1, Math.round(im.naturalHeight * k));
+        const c = document.createElement('canvas'); c.width = w; c.height = hh; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, hh); x.drawImage(im, 0, 0, w, hh);
+        URL.revokeObjectURL(u); resolve(c.toDataURL('image/jpeg', FB_QUALITY));
+      } catch (e) { URL.revokeObjectURL(u); reject(e); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); reject(new Error('img')); };
+    im.src = u;
+  });
+}
 export async function showFeedback(auto) {
   const ov = $('#overlay'); if (!ov.hidden) return;
   if (auto) fbShown = true;
   let cfg; try { cfg = await api.call('feedbackCfg', { lang: getLang() }); if (!cfg || !cfg.q) throw new Error('cfg'); } catch (e) { if (!auto) toast('Could not load. Try again.'); return; }
   let step = 0, busy = false, done = false, err = ''; const lang = getLang();
   const ans = {}; cfg.q.forEach(q => { ans[q.id] = q.type === 'text' ? '' : { s: null, n: '' }; });
-  const has = () => cfg.q.some(q => (q.type === 'text' ? String(ans[q.id]).trim() : ans[q.id].s));
-  const close = dismissed => { document.removeEventListener('keydown', key, true); ov.hidden = true; ov.textContent = ''; document.body.style.overflow = ''; if (dismissed && auto && !done) fbDismissed(); };
+  const photos = []; // { data: base64 JPEG without prefix, url: data URL for the thumbnail }
+  const has = () => photos.length > 0 || cfg.q.some(q => (q.type === 'text' ? String(ans[q.id]).trim() : ans[q.id].s));
+  const inp = h('input', { type: 'file', accept: 'image/*', multiple: 'multiple', hidden: 'hidden', 'aria-hidden': 'true', tabindex: '-1' });
+  const addFiles = async files => {
+    for (const f of Array.from(files || [])) {
+      if (!/^image\//.test(f.type || 'image/')) continue;
+      if (photos.length >= FB_MAX_PHOTOS) { err = t('Maximum 3 photos.'); break; }
+      try { const url = await fbCompress(f); photos.push({ url, data: url.slice(url.indexOf(',') + 1) }); err = ''; } catch (e) { err = t('Could not read this image.'); }
+    }
+    step = cfg.q.length - 1; draw();
+  };
+  inp.onchange = () => { addFiles(inp.files); inp.value = ''; };
+  document.body.append(inp);
+  const onPaste = e => { const fs = Array.from((e.clipboardData && e.clipboardData.files) || []).filter(f => /^image\//.test(f.type)); if (fs.length) { e.preventDefault(); addFiles(fs); } };
+  document.addEventListener('paste', onPaste);
+  ov.ondragover = e => e.preventDefault(); ov.ondrop = e => { e.preventDefault(); addFiles(e.dataTransfer && e.dataTransfer.files); };
+  const close = dismissed => { document.removeEventListener('keydown', key, true); document.removeEventListener('paste', onPaste); inp.remove(); ov.ondrop = ov.ondragover = null; ov.hidden = true; ov.textContent = ''; document.body.style.overflow = ''; if (dismissed && auto && !done) fbDismissed(); };
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(true); } };
   const send = async skipText => {
     if (busy) return; if (skipText) { const q3 = cfg.q.find(q => q.type === 'text'); if (q3) ans[q3.id] = ''; }
     if (!has()) { close(true); return; }
     busy = true; err = ''; draw();
-    try { const r = await api.call('feedback', { lang, ver: CONFIG.VERSION, a: ans }, ''); if (!r || !r.ok) throw new Error('fail'); done = true; busy = false; fbSet(FBK.last, Date.now()); fbSet(FBK.dismiss, 0); fbSet(FBK.snooze, 0); draw(); setTimeout(() => { if (ov.querySelector('.fbthanks')) close(false); }, 3000); }
+    try { const r = await api.call('feedback', { lang, ver: CONFIG.VERSION, a: ans, photos: photos.map(x => x.data) }, ''); if (!r || !r.ok) throw new Error('fail'); done = true; busy = false; fbSet(FBK.last, Date.now()); fbSet(FBK.dismiss, 0); fbSet(FBK.snooze, 0); draw(); setTimeout(() => { if (ov.querySelector('.fbthanks')) close(false); }, 3000); }
     catch (e) { busy = false; err = t('Could not send. Try again.'); draw(); }
   };
   const draw = () => {
@@ -441,10 +487,13 @@ export async function showFeedback(auto) {
         ta.value = ans[q.id]; ta.oninput = e => { ans[q.id] = e.target.value; cnt.textContent = e.target.value.length + ' / ' + fmtNum(max); const b = ov.querySelector('.fbsend'); if (b) b.disabled = !has(); };
         body.append(ta, cnt);
       }
+      if (photos.length) body.append(h('div', { class: 'fbthumbs' }, photos.map((x, i) => h('div', { class: 'fbthumb' }, h('img', { src: x.url, alt: t('Photo') + ' ' + (i + 1) }), h('button', { type: 'button', class: 'fbrm', 'aria-label': t('Remove photo'), onclick: () => { photos.splice(i, 1); err = ''; draw(); } }, '✕')))));
+      if (photos.length < FB_MAX_PHOTOS) body.append(h('button', { type: 'button', class: 'fbadd' + (last ? ' big' : ''), onclick: () => inp.click() }, '📷 ' + t('Add photo or screenshot')),
+        last && matchMedia('(pointer:fine)').matches ? h('div', { class: 'fbhint', text: t('You can also paste or drop a screenshot here.') }) : null);
       body.append(h('div', { class: 'fbstep' }, t('Question') + ' ' + (step + 1) + ' ' + t('of') + ' ' + cfg.q.length));
       if (err) body.append(h('div', { class: 'errl', role: 'alert' }, err));
     }
-    const foot = done || busy ? null : h('footer', {}, h('button', { class: 'btn', type: 'button', onclick: () => (last ? send(true) : close(true)) }, last ? t('Skip') : t('Not now')),
+    const foot = done || busy ? null : h('footer', {}, last && photos.length ? null : h('button', { class: 'btn', type: 'button', onclick: () => (last ? send(true) : close(true)) }, last ? t('Skip') : t('Not now')),
       h('button', { class: 'btn primary fbsend', type: 'button', disabled: last && !has(), onclick: () => (last ? send(false) : (step++, draw())) }, last ? t('Send') : t('Next')));
     ov.append(h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'fbt' }, h('header', {}, h('h2', { id: 'fbt', text: 'Quick question' }), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: () => close(true) }, '✕')), body, foot));
   };

@@ -22,6 +22,7 @@ const saveQ = () => LS.set('oa_q', S.queue);
 function ingest(res) {
   S.blanca = res.blanca || []; S.racks = res.racks || {}; S.settings = res.settings || {};
   if (res.master || !('master' in res) && res.full) { S.master = res.master || []; S.masterErr = res.masterErr || ''; }
+  if (res.images) { S.images = Object.assign(S.images || {}, res.images); S.imgBase = res.imgBase || S.imgBase || ''; S.imagesErr = res.imagesErr || ''; }
   S.today = res.today || ''; S.ver = res.ver || ''; S.loaded = true;
   if (res.names && res.names.length) { S.names = res.names; LS.set('oa_names', res.names); }
   for (const op of S.queue) applyLocal(op); // not-yet-saved edits stay visible on top of fresh data

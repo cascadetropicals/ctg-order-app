@@ -351,3 +351,19 @@ button{cursor:pointer}
 .gstep{margin:0 0 8px;text-align:center;font-weight:600;color:var(--ink-2)}
 .fbta{width:calc(100% - 28px);margin:0 14px;padding:10px 12px;min-height:120px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px}
 .kv{align-items:center}.kv>span:first-child{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}.kv>:last-child{flex:0 0 auto;text-align:right}
+
+.photo{margin:12px 14px 0;border-radius:14px;overflow:hidden;background:var(--line-2);aspect-ratio:1/1;max-height:min(260px,32vh);margin-inline:auto;width:min(100% - 28px,260px);display:flex;align-items:center;justify-content:center}
+.photo img{width:100%;height:100%;object-fit:contain;display:block}
+.photo.none{flex-direction:column;gap:6px;color:var(--ink-2);aspect-ratio:auto;height:96px}
+.photo.none svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn.quick{flex:0 0 auto;min-width:84px;white-space:nowrap;min-height:48px;padding:0 14px;font-size:16px}
+.btn.quick.isdone{background:var(--green-tint,var(--line-2));border-color:transparent;color:var(--green);font-weight:700}
+
+.fbadd{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 28px);margin:12px 14px 0;min-height:48px;border-radius:12px;border:2px dashed var(--ink-3);background:transparent;color:var(--ink);font:700 15px var(--font)}
+.fbadd.big{min-height:64px;font-size:17px;border-color:var(--spruce);color:var(--spruce)}
+.fbhint{text-align:center;margin:6px 14px 0;color:var(--ink-3);font-size:13px}
+.fbthumbs{display:flex;gap:10px;margin:12px 14px 0}
+.fbthumb{position:relative;flex:1;max-width:96px;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--line-2)}
+.fbthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.fbrm{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
+.fbq ~ .errl,.sheet .errl{margin:8px 14px;color:var(--red);font-weight:600;font-size:14px}

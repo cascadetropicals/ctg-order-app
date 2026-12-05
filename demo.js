@@ -1,3 +1,4 @@
+const DEMO_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#cfe3c8"/><circle cx="100" cy="90" r="48" fill="#3f8f4f"/><rect x="70" y="130" width="60" height="50" rx="8" fill="#b5651d"/></svg>');
 // Demo mode (API_URL empty): synthetic order data so the app can be tried and tested without the sheets.
 const PLANTS = ['Philodendron Brasil', 'Pothos Marble Queen', 'Calathea Medallion', 'Monstera deliciosa', 'Hoya carnosa', 'Peperomia obtusifolia', 'Aglaonema Silver Bay',
   'Alocasia Polly', 'Fern Boston', 'Syngonium Pink', 'Sansevieria Laurentii', 'Echeveria assorted', 'Haworthia assorted', 'Succulent assorted', 'Tradescantia zebrina - HB',
@@ -36,7 +37,7 @@ export async function handle(action, body) {
   if (action === 'checkin') return { token: 'demo', ayudante: !!body.ayudante };
   if (action === 'ping') return { ver: 'v' + seq };
   if (action === 'live') return JSON.parse(JSON.stringify({ ver: 'v' + seq, blanca: rows, settings, racks, today: new Date().toISOString().slice(0, 10), ...(body.master ? { master } : {}) }));
-  if (action === 'load') return JSON.parse(JSON.stringify({ ver: 'v' + seq, blanca: rows, master, settings, racks, names: [], today: new Date().toISOString().slice(0, 10) }));
+  if (action === 'load') return JSON.parse(JSON.stringify({ images: Object.fromEntries(rows.filter((x, i) => i % 2 === 0).map(x => [x.code, DEMO_IMG])), imgBase: '', ver: 'v' + seq, blanca: rows, master, settings, racks, names: [], today: new Date().toISOString().slice(0, 10) }));
   if (action === 'save') {
     const results = (body.ops || []).map(op => {
       if (op.t === 'setting') { settings[op.k] = op.v; return { id: op.id, ok: true }; }

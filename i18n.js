@@ -15,10 +15,10 @@ const ES = {
   'Yes': 'Sí', 'No': 'No', 'Save': 'Guardar', 'Cancel': 'Cancelar', 'Details': 'Detalles', 'Less': 'Menos', 'More': 'Más',
   // tabs and views
   'Picking': 'Sacar pedido', 'Double Check': 'Double Check', 'Special Order': 'Pedido especial', 'Add Racks': 'Racks',
-  'Todos': 'Todos', 'picked': 'sacados', 'checked': 'revisados', 'Picked': 'Sacado', 'Left': 'Faltan', 'Order qty': 'Cantidad de orden',
+  'Todos': 'Todos', 'picked': 'sacados', 'checked': 'revisados', 'Picked': 'Sacado', 'Tap to undo': 'Toca para deshacer', 'Left': 'Faltan', 'Order qty': 'Cantidad de orden',
   'Picked Only': 'Solo sacados', 'Shared for everyone': 'Igual para todos', 'Select Pull Date': 'Selecciona la fecha', 'All dates': 'Todas las fechas', 'No date': 'Sin fecha',
   'CT Special Orders': 'Pedidos especiales CT', 'Mark as fully picked': 'Marcar todo sacado', 'Qty ordered': 'Cantidad pedida',
-  'Pick partial qty': 'Sacar cantidad parcial', 'Tap ½ to pick a partial qty': 'Toca ½ para sacar una cantidad parcial', 'Tap a row to mark it picked.': 'Toca una fila para marcarla como sacada.',
+  'Pick partial qty': 'Sacar cantidad parcial', 'Tap ½ to pick a partial qty': 'Toca ½ para sacar una cantidad parcial', 'Tap a row to see its photo and details.': 'Toca una fila para ver su foto y detalles.', 'No photo yet': 'Aún sin foto',
   'Select a special order': 'Selecciona un pedido especial', 'Details and edits appear here.': 'Aquí aparecen los detalles y cambios.',
   'Qty left': 'Faltan', 'Picked by': 'Sacado por', 'Double checked by': 'Revisado por', 'Quantities': 'Cantidades',
   'Partially picked qty must be smaller than Order Qty': 'La cantidad parcial debe ser menor que la cantidad de orden',
@@ -41,7 +41,7 @@ const ES = {
   'Today': 'Hoy', 'Device': 'Dispositivo', 'names today': 'nombres hoy', 'session': 'sesión', 'sessions': 'sesiones', 'last': 'último', 'More than one name today': 'Más de un nombre hoy',
   'No device had more than one name today.': 'Ningún dispositivo tuvo más de un nombre hoy.', 'Other devices': 'Otros dispositivos',
   // feedback
-  'Quick question': 'Pregunta rápida', 'Not now': 'Ahora no', 'Next': 'Siguiente', 'Skip': 'Omitir', 'Send': 'Enviar', 'Question': 'Pregunta', 'of': 'de',
+  'Quick question': 'Pregunta rápida', 'Add photo or screenshot': 'Añadir foto o captura de pantalla', 'Photos': 'Fotos', 'Photo': 'Foto', 'Remove photo': 'Quitar foto', 'You can also paste or drop a screenshot here.': 'También puedes pegar o soltar aquí una captura de pantalla.', 'Could not read this image.': 'No se pudo leer esta imagen.', 'Maximum 3 photos.': 'Máximo 3 fotos.', 'Not now': 'Ahora no', 'Next': 'Siguiente', 'Skip': 'Omitir', 'Send': 'Enviar', 'Question': 'Pregunta', 'of': 'de',
   'Thank you. This helps us improve the app.': 'Gracias. Esto nos ayuda a mejorar la app.', 'Could not send. Try again.': 'No se pudo enviar. Inténtalo de nuevo.', 'Could not load. Try again.': 'No se pudo cargar. Inténtalo de nuevo.'
 };
 export function t(s) { return lang === 'es' && typeof s === 'string' && ES[s] !== undefined ? ES[s] : s; }
