@@ -134,7 +134,7 @@ button{cursor:pointer}
 .tile[aria-checked=true] .sw{background:var(--green)}
 .tile[aria-checked=true] .sw::after{transform:translateX(20px)}
 .stepper{display:flex;align-items:stretch;gap:8px}
-.stepper button{flex:0 0 52px;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font:700 24px var(--font)}
+.stepper button{flex:0 0 60px;min-height:60px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font:700 24px var(--font)}
 .stepper input{text-align:center;font:700 20px var(--display)}
 /* overlay forms */
 .overlay{position:fixed;inset:0;z-index:30;background:rgba(10,20,15,.5);display:flex;justify-content:center;align-items:flex-end}
@@ -370,28 +370,29 @@ button{cursor:pointer}
 
 /* AppSheet-style table: header row + one thin line per item, scrolls sideways */
 .list:has(.thead){overflow:auto}
-.thead,.trow{display:grid;grid-template-columns:40px minmax(170px,1fr) 92px 56px 92px 120px 104px 22px;align-items:center;gap:0;min-width:720px}
+.thead,.trow{display:grid;grid-template-columns:56px minmax(170px,1fr) 92px 56px 92px 120px 104px 22px;align-items:center;gap:0;min-width:736px}
 .thead{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:2px solid var(--line);font:700 11px/1 var(--font);color:var(--ink-3);letter-spacing:.03em;text-transform:uppercase;min-height:32px}
-.trow{min-height:36px;height:36px;padding:0;gap:0;contain-intrinsic-size:auto 36px;font-size:14px}
+.trow{min-height:52px;height:52px;padding:0;gap:0;contain-intrinsic-size:auto 52px;font-size:14px}
 .thead .c,.trow .c{padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .trow .c-desc{font-weight:600}
 .trow .c-desc.exp{color:var(--pink);font-weight:800}
 .trow .c-desc.partial{color:var(--blue);text-decoration:line-through}
 .trow .c-box{display:flex;justify-content:center}
-.trow .bigbox{width:34px;height:34px}.trow .bigbox svg{width:26px;height:26px}
+.trow .bigbox{width:48px;height:48px}.trow .bigbox svg{width:38px;height:38px}
 .trow .c-size,.trow .c-qty{text-align:center}
 .trow .c-note,.trow .c-code{color:var(--ink-2);font-size:13px}
 .trow .c-go{color:var(--ink-3);font-size:18px;padding:0}
 .trow .c-ic{padding:0;display:flex;justify-content:center}
-.trow .partbtn{min-width:30px;min-height:30px;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:var(--line-2);color:var(--ink-2);font:700 14px var(--font)}
-.trow button.tagic{border:0;background:transparent;padding:0;min-width:34px;min-height:34px;display:inline-grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.trow .tagic svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round}
+.trow .partbtn{min-width:46px;min-height:46px;width:46px;height:46px;padding:0;border:0;border-radius:10px;background:var(--line-2);color:var(--ink-2);font:700 14px var(--font)}
+.trow button.tagic{border:0;background:transparent;padding:0;min-width:46px;min-height:46px;display:inline-grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.trow .tagic svg{width:30px;height:30px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round}
 .trow .tagic{display:inline-grid;place-items:center}
 .trow.grey .c{color:var(--ink-3)}
 .thead .c-size,.thead .c-qty,.thead .c-box{text-align:center}
-.trow .partbtn svg{width:20px;height:20px;fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.trow .partbtn{background:transparent}
+.trow .partbtn svg{width:30px;height:30px;fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.trow .partbtn{background:transparent}
 
-.thead.sohead,.sorow{grid-template-columns:100px minmax(170px,1fr) 120px 100px 96px 96px 110px 22px;min-width:860px}
+.thead.sohead,.sorow{grid-template-columns:120px minmax(170px,1fr) 120px 100px 96px 96px 110px 22px;min-width:880px}
+.sorow .fullbtn{min-height:44px;width:100%;max-width:112px;font-size:14px}.sorow .bigbox{width:48px;height:48px}.sorow .bigbox svg{width:38px;height:38px}
 .sorow .c-chk,.sohead .c-chk{text-align:center;color:var(--green);font-weight:700}
 .sohead .c-chk,.sohead .c-qty,.sohead .c-box{text-align:center}
 .sorow .c-note{color:var(--ink-2)}
