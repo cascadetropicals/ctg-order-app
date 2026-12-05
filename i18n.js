@@ -8,13 +8,13 @@ document.documentElement.lang = lang;
 
 const ES = {
   // chrome
-  'Saved': 'Guardado', 'Saving…': 'Guardando…', 'Offline – will send later': 'Sin conexión – se enviará después', 'Problem – tap to retry': 'Problema – toca para reintentar',
+  'Saved': 'Guardado', 'Updating…': 'Actualizando…', 'Saved copy': 'Copia guardada', 'Saving…': 'Guardando…', 'Offline – will send later': 'Sin conexión – se enviará después', 'Problem – tap to retry': 'Problema – toca para reintentar',
   'Search': 'Buscar', 'Refresh': 'Actualizar', 'Clear': 'Borrar', 'Back': 'Atrás', 'Close': 'Cerrar', 'User menu': 'Menú de usuario', 'Views': 'Vistas',
   'Loading data…': 'Cargando datos…', 'Sending…': 'Enviando…', 'Checking…': 'Revisando…',
   'Nothing here': 'No hay nada aquí', 'No items in this view right now.': 'Ahora no hay nada en esta vista.', 'No items match your search.': 'Nada coincide con tu búsqueda.',
   'Yes': 'Sí', 'No': 'No', 'Save': 'Guardar', 'Cancel': 'Cancelar', 'Details': 'Detalles', 'Less': 'Menos', 'More': 'Más',
   // tabs and views
-  'Picking': 'Sacar pedido', 'Double Check': 'Double Check', 'Special Order': 'Pedido especial', 'Add Racks': 'Racks',
+  'Picking': 'Picking', 'Double Check': 'Double Check', 'Special Order': 'Pedido especial', 'Add Racks': 'Racks',
   'Todos': 'Todos', 'picked': 'sacados', 'checked': 'revisados', 'Picked': 'Sacado', 'Tap to undo': 'Toca para deshacer', 'Left': 'Faltan', 'Order qty': 'Cantidad de orden',
   'Picked Only': 'Solo sacados', 'Shared for everyone': 'Igual para todos', 'Select Pull Date': 'Selecciona la fecha', 'All dates': 'Todas las fechas', 'No date': 'Sin fecha',
   'CT Special Orders': 'Pedidos especiales CT', 'Mark as fully picked': 'Marcar todo sacado', 'Qty ordered': 'Cantidad pedida',

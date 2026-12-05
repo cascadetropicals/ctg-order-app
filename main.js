@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { S, login, loadAll, start, subscribe, presence, logout, sessionStart, dayExpired } from './store.js';
+import { S, login, loadAll, start, subscribe, presence, logout, sessionStart, dayExpired, restoreCache } from './store.js';
 import { mount, refreshUI, translateStatic, applyLang, askDuplicate, askIsYou } from './ui.js';
 import { t } from './i18n.js';
 import { isDemo, call } from './api.js';
@@ -17,8 +17,11 @@ async function enter(fresh) {
   if (newDayCheck()) return;
   $('#login').hidden = true; $('#app').hidden = false;
   if (!mounted) { mount(); mounted = true; }
+  const cached = restoreCache(); // today's saved copy shows at once, fresh data replaces it
   refreshUI();
-  try { await loadAll(); } catch (e) { if (e.auth) return showLogin(); }
+  const ld = loadAll().then(() => false, e => !!e.auth);
+  if (cached) ld.then(auth => { if (auth) showLogin(); else refreshUI(); });
+  else if (await ld) return showLogin();
   refreshUI(); start(); sessionStart(fresh ? 'login' : 'open');
   if (!fresh) askIsYou(); // shared tablets: the person holding it confirms the name on every open
   const p = await presence(fresh ? 'login' : 'ping');

@@ -30,7 +30,7 @@ function make() {
 }
 const users = {};
 export async function handle(action, body) {
-  await new Promise(r => setTimeout(r, 120));
+  await new Promise(r => setTimeout(r, (typeof localStorage !== 'undefined' && Number(localStorage.getItem('oa_demo_delay'))) || 120));
   if (!rows) make();
   if (action === 'cfg') return { googleClientId: '', names: ['Ana', 'Blanca', 'Dago', 'Diana', 'Isis', 'Jessica', 'Jose', 'Karla', 'Leticia', 'Lucy', 'Maria', 'Rene'] };
   if (action === 'login') { if (!body.name) return { error: 'Please choose your name.' }; users[body.name] = !!body.ayudante; return { token: 'demo', name: body.name, email: 'tablet@example.com', ayudante: !!body.ayudante }; }

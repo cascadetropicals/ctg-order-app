@@ -23,9 +23,10 @@ function ingest(res) {
   S.blanca = res.blanca || []; S.racks = res.racks || {}; S.settings = res.settings || {};
   if (res.master || !('master' in res) && res.full) { S.master = res.master || []; S.masterErr = res.masterErr || ''; }
   if (res.images) { S.images = Object.assign(S.images || {}, res.images); S.imgBase = res.imgBase || S.imgBase || ''; S.imagesErr = res.imagesErr || ''; }
-  S.today = res.today || ''; S.ver = res.ver || ''; S.loaded = true;
+  S.today = res.today || ''; S.ver = res.ver || ''; S.loaded = true; S.fromCache = false;
   if (res.names && res.names.length) { S.names = res.names; LS.set('oa_names', res.names); }
   for (const op of S.queue) applyLocal(op); // not-yet-saved edits stay visible on top of fresh data
+  saveCache(false);
 }
 export async function loadAll() {
   const res = await api.call('load', {}, S.user && S.user.token);
@@ -53,6 +54,29 @@ function applyLocal(op) {
   if (op.t === 'ml') Object.assign(row, op.patch);
   if (op.t === 'mlFull') Object.assign(row, { 'CTG Approval': true, 'CTG Tied Off': true, 'CTG Qty Picked': row.qtyOrd, 'CTG Picked': true });
 }
+
+
+// ---------- same-day copy of the data (so reopening the app shows the list at once; replaced every night) ----------
+const CACHE_KEY = 'oa_cache';
+let cacheAt = 0;
+export function saveCache(force) {
+  if (!S.user || !S.loaded || S.fromCache) return;
+  if (!force && Date.now() - cacheAt < 20000) return; // the list is saved at most every 20 s, and when the app is hidden
+  cacheAt = Date.now();
+  LS.set(CACHE_KEY, { day: pacificDay(), user: S.user.name, at: cacheAt, ver: S.ver, today: S.today, blanca: S.blanca, master: S.master, racks: S.racks, settings: S.settings, images: S.images || {}, imgBase: S.imgBase || '' });
+}
+export function clearCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* ignore */ } }
+// Shows today's saved copy straight away. Returns true if one was used (the fresh data replaces it a moment later).
+export function restoreCache() {
+  const c = LS.get(CACHE_KEY, null);
+  if (!c || !S.user || c.day !== pacificDay() || c.user !== S.user.name || !Array.isArray(c.blanca)) { clearCache(); return false; }
+  S.blanca = c.blanca; S.master = c.master || []; S.racks = c.racks || {}; S.settings = c.settings || {}; S.images = c.images || {}; S.imgBase = c.imgBase || '';
+  S.today = c.today || ''; S.ver = ''; S.loaded = true; S.fromCache = true; S.cacheAt = c.at;
+  for (const op of S.queue) applyLocal(op);
+  emit('data'); return true;
+}
+addEventListener('pagehide', () => saveCache(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveCache(true); });
 
 // ---------- auth ----------
 export const pacificDay = (t = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
@@ -98,7 +122,7 @@ export async function sessionStart(event) {
 }
 export function logout() {
   if (S.user && !api.isDemo()) api.call('presence', { dev: DEV, mode: 'out' }, S.user.token).catch(() => {});
-  S.user = null; LS.set('oa_user', null); S.blanca = []; S.master = []; S.loaded = false; stop(); emit('auth');
+  S.user = null; LS.set('oa_user', null); clearCache(); S.blanca = []; S.master = []; S.loaded = false; S.fromCache = false; stop(); emit('auth');
 }
 
 // ---------- edits ----------

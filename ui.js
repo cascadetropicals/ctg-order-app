@@ -26,6 +26,7 @@ const ICON = {
   racks: '<path d="M5 3v18M19 3v18M5 8h14M5 13h14M5 18h14"/>',
   leaf: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/>',
   boxOff: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/>',
+  tag: '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
   boxOn: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.3l2.8 2.8L16.2 9.4"/>'
 };
 
@@ -101,41 +102,48 @@ const pickedText = r => r.pBy ? tPicked(r.pBy) : '';
 function bigBox(on, label, onclick) {
   return h('button', { class: 'bigbox ' + (on ? 'on' : 'off'), type: 'button', role: 'checkbox', 'aria-checked': on, 'aria-label': label, title: label, onclick: e => { e.stopPropagation(); onclick(); } }, svg(on ? ICON.boxOn : ICON.boxOff));
 }
-function pickBtn(on, isDc, run) {
-  const label = (on ? '✓ ' : '') + (isDc ? 'Double Check' : on ? 'Picked' : 'Pick'); // always English, also in Spanish
-  return h('button', { class: 'btn quick ' + (on ? 'isdone' : 'primary'), type: 'button', 'aria-pressed': on, title: on ? t('Tap to undo') : label, onclick: e => { e.stopPropagation(); run(); } }, label);
-}
 function blancaRow(r, mode) {
   const partOpen = num(r.part) > 0 && !r.picked, isDc = mode === 'dc';
-  const subs = [h('b', { class: 'qty', text: (U.zone === 'falta' && !isDc ? t('Order qty') : 'QTY') + ' ' + fmtNum(r.qty) })];
-  if (r.pn) subs.push(h('span', { text: r.pn }));
-  if (r.code) subs.push(h('span', { class: 'code', text: r.code }));
-  const tags = [];
-  if (partOpen) tags.push(h('span', { class: 'tag blue', text: t('Picked') + ' ' + fmtNum(r.part) + ' · ' + t('Left') + ' ' + fmtNum(qtyLeft(r)) }));
-  if (isDc && r.notes) tags.push(h('span', { class: 'tag', text: r.notes }));
-  if (!isDc && r.picked && r.pBy) tags.push(h('span', { class: 'tag green', text: pickedText(r) }));
-  if (isDc && r.dc && r.dBy) tags.push(h('span', { class: 'tag green', text: '✓ ' + r.dBy }));
   const done = isDc ? r.dc : r.picked;
-  const partBtn = !isDc && !r.picked ? h('button', { class: 'btn small partbtn', type: 'button', 'aria-label': 'Pick partial qty', title: 'Pick partial qty', onclick: e => { e.stopPropagation(); select(r.r); } }, '½') : null;
-  return h('div', { class: 'row orow' + (done ? ' done' : '') + (isDc && r.dc ? ' grey' : ''), role: 'listitem', 'data-k': String(r.r), 'aria-selected': U.sel === r.r,
+  const who = isDc ? (r.dc && r.dBy ? r.dBy : '') : (r.picked ? pickedText(r) : '');
+  const first = isDc ? h('span', { class: 'c c-ic' }, h('span', { class: 'tagic', title: 'Print label', 'aria-hidden': 'true' }, svg(ICON.tag)))
+    : h('span', { class: 'c c-ic' }, !r.picked ? h('button', { class: 'partbtn', type: 'button', 'aria-label': 'Pick partial qty', title: 'Pick partial qty', onclick: e => { e.stopPropagation(); select(r.r); } }, svg(ICON.dc)) : null);
+  const box = h('span', { class: 'c c-box' }, bigBox(done, isDc ? 'Double Check' : 'Picked', () => (isDc ? toggleDC(r) : togglePicked(r))));
+  const qtyTxt = fmtNum(r.qty) + (partOpen ? ' (' + t('Left') + ' ' + fmtNum(qtyLeft(r)) + ')' : '');
+  return h('div', { class: 'row orow trow' + (done ? ' done' : '') + (isDc && r.dc ? ' grey' : '') + (isDc ? ' dcrow' : ''), role: 'listitem', 'data-k': String(r.r), 'data-by': who, title: who, 'aria-selected': U.sel === r.r,
     onclick: () => select(r.r) },
-    h('div', { class: 'sz', text: r.size || '–' }),
-    h('div', { class: 'tx' }, h('div', { class: 't1 big' + (isExpensive(r) ? ' exp' : '') + (partOpen ? ' partial' : ''), text: r.desc }),
-      h('div', { class: 't2' }, h('span', { class: 'subs' }, subs), tags)),
-    partBtn, pickBtn(done, isDc, () => (isDc ? toggleDC(r) : togglePicked(r))));
+    first,
+    h('span', { class: 'c c-desc' + (isExpensive(r) ? ' exp' : '') + (partOpen ? ' partial' : ''), text: r.desc }),
+    box,
+    h('span', { class: 'c c-size', text: r.size || '' }),
+    h('span', { class: 'c c-qty', text: qtyTxt }),
+    h('span', { class: 'c c-note', text: (isDc ? r.notes : r.pn) || '' }),
+    h('span', { class: 'c c-code', text: r.code || '' }),
+    h('span', { class: 'c c-go', 'aria-hidden': 'true', text: '›' }));
+}
+function tableHead(isDc) {
+  const c = (cls, txt) => { const e = h('span', { class: 'c ' + cls }); e.textContent = /^(Picked|Double Check)/.test(txt) ? txt : t(txt); return e; }; // Picked / Double Check stay English
+  return h('div', { class: 'thead', role: 'presentation' }, c('c-ic', ''), c('c-desc', 'ITEM DESCRIPTION'), c('c-box', isDc ? 'Double Check' : 'Picked ↑'), c('c-size', 'SIZE'), c('c-qty', 'QTY'), c('c-note', isDc ? 'NOTES' : 'Picking Notes'), c('c-code', 'ITEM CODE'), c('c-go', ''));
 }
 const num = v => (v === '' || v == null ? 0 : Number(v));
 function soRow(r) {
   const col = soColor(r, S.today || todayISO()), picked = isTrue(r['CTG Picked']);
-  const tags = [];
-  if (isTrue(r['CTG Approval'])) tags.push(h('span', { class: 'tag', text: 'CTG Approval' }));
-  if (isTrue(r['CTG Tied Off'])) tags.push(h('span', { class: 'tag blue', text: 'CTG Tied Off' }));
-  if (picked) tags.push(h('span', { class: 'tag green', text: 'CTG Picked' + (r['CTG Qty Picked'] !== '' ? ' · ' + fmtNum(r['CTG Qty Picked']) : '') }));
-  const pn = pnOf(r.code);
-  return h('div', { class: 'row orow' + (picked ? ' done' : ''), role: 'listitem', 'data-k': String(r.r), 'aria-selected': U.sel === r.r, onclick: () => select(r.r) },
-    h('div', { class: 'tx' }, h('div', { class: 't1 big so-' + (col || 'none'), text: r.name }),
-      h('div', { class: 't2' }, h('span', { class: 'subs' }, h('b', { class: 'qty', text: t('Qty ordered') + ' ' + fmtNum(r.qtyOrd) }), pn ? h('span', { text: pn }) : null, h('span', { class: 'code', text: '#' + r.order })), tags)),
-    !picked ? h('button', { class: 'btn primary small fullbtn', type: 'button', onclick: e => { e.stopPropagation(); markFull(r); } }, 'Mark as fully picked') : null);
+  const yes = v => (isTrue(v) ? '✓' : '');
+  const box = h('span', { class: 'c c-box' }, picked ? svg2(true) : h('button', { class: 'bigbox off fullbtn', type: 'button', role: 'checkbox', 'aria-checked': 'false', title: 'Mark as fully picked', onclick: e => { e.stopPropagation(); markFull(r); } }, svg(ICON.boxOff)));
+  return h('div', { class: 'row orow trow sorow' + (picked ? ' done' : ''), role: 'listitem', 'data-k': String(r.r), 'aria-selected': U.sel === r.r, onclick: () => select(r.r) },
+    box,
+    h('span', { class: 'c c-desc so-' + (col || 'none'), text: r.name }),
+    h('span', { class: 'c c-note', text: pnOf(r.code) || '' }),
+    h('span', { class: 'c c-qty', text: fmtNum(r.qtyOrd) }),
+    h('span', { class: 'c c-chk', text: yes(r['CTG Approval']) }),
+    h('span', { class: 'c c-chk', text: yes(r['CTG Tied Off']) }),
+    h('span', { class: 'c c-qty', text: r['CTG Qty Picked'] !== '' && r['CTG Qty Picked'] != null ? fmtNum(r['CTG Qty Picked']) : '' }),
+    h('span', { class: 'c c-go', 'aria-hidden': 'true', text: '›' }));
+}
+const svg2 = on => h('span', { class: 'bigbox on' }, svg(on ? ICON.boxOn : ICON.boxOff));
+function soHead() {
+  const c = (cls, txt) => { const e = h('span', { class: 'c ' + cls }); e.textContent = t(txt); return e; };
+  return h('div', { class: 'thead sohead', role: 'presentation' }, c('c-box', 'CTG Picked'), c('c-desc', 'Size - Sales Name'), c('c-note', 'Picking Notes'), c('c-qty', 'Quantity ordered'), c('c-chk', 'CTG Approval'), c('c-chk', 'CTG Tied Off'), c('c-qty', 'CTG Qty Picked'), c('c-go', ''));
 }
 let io = null;
 function renderList() {
@@ -150,6 +158,7 @@ function renderList() {
   if (!S.loaded) { list.append(waitBox(t('Loading data…'))); return; }
   if (U.tab === 'so' && S.masterErr) list.append(h('p', { class: 'errl', text: S.masterErr }));
   if (!U.rows.length) { list.append(h('div', { class: 'empty' }, h('b', { text: 'Nothing here' }), h('p', { text: U.q ? 'No items match your search.' : 'No items in this view right now.' }))); return; }
+  list.append(U.tab === 'so' ? soHead() : tableHead(U.tab === 'dc'));
   appendRows();
 }
 function appendRows() {
@@ -286,7 +295,7 @@ export function askIsYou() {
 const PILL = { saved: 'Saved', saving: 'Saving…', offline: 'Offline – will send later', err: 'Problem – tap to retry' };
 function renderPill() {
   const p = $('#pill'); p.className = 'pill ' + (S.status === 'saved' ? '' : S.status);
-  $('#pillText').textContent = t(PILL[S.status]) + (S.status === 'offline' && S.queue.length ? ' (' + S.queue.length + ')' : '');
+  $('#pillText').textContent = S.fromCache && S.status !== 'saving' && S.status !== 'err' ? (S.status === 'offline' ? t('Saved copy') + ' ' + hmPT(S.cacheAt) : t('Updating…')) : t(PILL[S.status]) + (S.status === 'offline' && S.queue.length ? ' (' + S.queue.length + ')' : '');
   p.title = S.lastErr || '';
 }
 const hmPT = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
