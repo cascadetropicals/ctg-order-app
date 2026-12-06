@@ -35,7 +35,7 @@ const nameVal = () => $('#loginName').value.trim();
 $('#loginForm').addEventListener('submit', async e => { // used when Google sign-in is not set up (demo mode)
   e.preventDefault(); const go = $('#loginGo'); go.disabled = true; $('#loginErr').textContent = '';
   try { if (!nameVal()) throw new Error(t('Please choose your name.')); await login(nameVal(), ay); await enter(true); }
-  catch (er) { $('#loginErr').textContent = er.net ? t('No connection. Try again.') : (er.message || t('Could not sign in')); }
+  catch (er) { $('#loginErr').textContent = er.net ? t('No connection. Try again.') : (t(er.message) || t('Could not sign in')); }
   go.disabled = false;
 });
 document.querySelectorAll('[data-ay]').forEach(b => b.addEventListener('click', () => {
@@ -68,7 +68,7 @@ async function setup() {
       if (!nameVal()) { $('#loginErr').textContent = t('Please choose your name first, then sign in with Google.'); return; }
       $('#loginErr').textContent = '';
       try { await login(nameVal(), ay, r.credential); await enter(true); }
-      catch (er) { $('#loginErr').textContent = er.net ? t('No connection. Try again.') : (er.message || t('Could not sign in')); }
+      catch (er) { $('#loginErr').textContent = er.net ? t('No connection. Try again.') : (t(er.message) || t('Could not sign in')); }
     } });
     const th = document.documentElement.dataset.theme, dark = th ? th === 'dark' : (matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     const gw = Math.max(220, Math.min(380, ($('#loginForm').clientWidth || 340) - 44));

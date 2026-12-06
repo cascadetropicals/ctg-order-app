@@ -8,6 +8,7 @@ document.documentElement.lang = lang;
 
 const ES = {
   // chrome
+  'This Google account is not allowed to use the app. Ask your manager to add it.': 'Esta cuenta de Google no tiene permiso para usar la app. Pide a tu jefe que la agregue.', 'The access list cannot be read right now. Try again in a minute.': 'No se puede leer la lista de acceso ahora. Intenta de nuevo en un minuto.',
   'Please sign in again.': 'Inicia sesión otra vez.', 'Print label': 'Imprimir etiqueta', 'How many labels?': '¿Cuántas etiquetas?', 'Print': 'Imprimir', 'Sending…': 'Enviando…', 'labels sent': 'etiquetas enviadas', 'Choose 1 to 200 labels.': 'Elige de 1 a 200 etiquetas.', 'This row changed in the sheet. Nothing was printed. Please try again.': 'Esta fila cambió en la hoja. No se imprimió nada. Intenta otra vez.', 'Could not print. Try again.': 'No se pudo imprimir. Intenta otra vez.', 'No connection. Nothing was printed. Try again.': 'Sin conexión. No se imprimió nada. Intenta otra vez.',
   'Saved': 'Guardado', 'Updating…': 'Actualizando…', 'Saved copy': 'Copia guardada', 'Saving…': 'Guardando…', 'Offline – will send later': 'Sin conexión – se enviará después', 'Problem – tap to retry': 'Problema – toca para reintentar',
   'Search': 'Buscar', 'Refresh': 'Actualizar', 'Clear': 'Borrar', 'Back': 'Atrás', 'Close': 'Cerrar', 'User menu': 'Menú de usuario', 'Views': 'Vistas',
