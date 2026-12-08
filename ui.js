@@ -114,8 +114,8 @@ function blancaRow(r, mode) {
     onclick: () => select(r.r) },
     first,
     h('span', { class: 'c c-desc' + (isExpensive(r) ? ' exp' : '') + (partOpen ? ' partial' : ''), text: r.desc }),
-    box,
     h('span', { class: 'c c-size', text: r.size || '' }),
+    box,
     h('span', { class: 'c c-qty', text: qtyTxt }),
     h('span', { class: 'c c-note', text: (isDc ? r.notes : r.pn) || '' }),
     h('span', { class: 'c c-code', text: r.code || '' }),
@@ -123,7 +123,7 @@ function blancaRow(r, mode) {
 }
 function tableHead(isDc) {
   const c = (cls, txt) => { const e = h('span', { class: 'c ' + cls }); e.textContent = /^(Picked|Double Check)/.test(txt) ? txt : t(txt); return e; }; // Picked / Double Check stay English
-  return h('div', { class: 'thead', role: 'presentation' }, c('c-ic', ''), c('c-desc', 'ITEM DESCRIPTION'), c('c-box', isDc ? 'Double Check' : 'Picked ↑'), c('c-size', 'SIZE'), c('c-qty', 'QTY'), c('c-note', isDc ? 'NOTES' : 'Picking Notes'), c('c-code', 'ITEM CODE'), c('c-go', ''));
+  return h('div', { class: 'thead', role: 'presentation' }, c('c-ic', ''), c('c-desc', 'ITEM DESCRIPTION'), c('c-size', 'SIZE'), c('c-box', isDc ? 'Double Check' : 'Picked ↑'), c('c-qty', 'QTY'), c('c-note', isDc ? 'NOTES' : 'Picking Notes'), c('c-code', 'ITEM CODE'), c('c-go', ''));
 }
 const num = v => (v === '' || v == null ? 0 : Number(v));
 function soRow(r) {
