@@ -41,6 +41,7 @@ button{cursor:pointer}
 .brand{display:flex;align-items:center;gap:10px}
 .brand h1{font:700 20px/1 var(--display);margin:0;letter-spacing:.2px}
 .logo{width:28px;height:28px;border-radius:8px;background:#fff url(icon.svg?v=2) center/cover}
+a.logo{display:block;flex:0 0 auto}
 .logo.big{width:64px;height:64px;border-radius:16px}
 .top-r{display:flex;align-items:center;gap:6px}
 .icon-btn{min-width:44px;min-height:44px;border:0;border-radius:999px;background:transparent;color:inherit;display:inline-grid;place-items:center}
@@ -404,3 +405,4 @@ button{cursor:pointer}
 
 .trow .c-qty{font-weight:600;font-size:17px}
 .trow .c-desc{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;overflow-wrap:anywhere}
+.menu a.menulink{display:block;width:100%;text-align:left;padding:14px 16px;min-height:48px;border-bottom:1px solid var(--line-2);font-weight:600;color:inherit;text-decoration:none}
