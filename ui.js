@@ -437,7 +437,7 @@ export function translateStatic() {
 }
 export function applyLang(l) { setLang(l); translateStatic(); if (S.user && !$('#app').hidden) renderAll(); }
 
-// ---------------- feedback popup (anonymous, about once a month; same rules as the planting app) ----------------
+// ---------------- feedback popup (sends the signed-in name, about once a month; same rules as the planting app) ----------------
 const FB = { AUTO: true, MIN_DAYS: 3, COOLDOWN_DAYS: 30, SNOOZE_DAYS: 7, MAX_DISMISS: 2, DELAY_MS: 20000, QUIET_MS: 7000, CHECK_MS: 5000 };
 const FBK = { last: 'oa_fbLast', snooze: 'oa_fbSnooze', dismiss: 'oa_fbDismiss', month: 'oa_fbMonth', days: 'oa_daysUsed' };
 const fbGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -504,7 +504,7 @@ export async function showFeedback(auto) {
     if (busy) return; if (skipText) { const q3 = cfg.q.find(q => q.type === 'text'); if (q3) ans[q3.id] = ''; }
     if (!has()) { close(true); return; }
     busy = true; err = ''; draw();
-    try { const r = await api.call('feedback', { lang, ver: CONFIG.VERSION, a: ans, photos: photos.map(x => x.data) }, ''); if (!r || !r.ok) throw new Error('fail'); done = true; busy = false; fbSet(FBK.last, Date.now()); fbSet(FBK.dismiss, 0); fbSet(FBK.snooze, 0); draw(); setTimeout(() => { if (ov.querySelector('.fbthanks')) close(false); }, 3000); }
+    try { const r = await api.call('feedback', { lang, ver: CONFIG.VERSION, name: (S.user && S.user.name) || '', a: ans, photos: photos.map(x => x.data) }, (S.user && S.user.token) || ''); if (!r || !r.ok) throw new Error('fail'); done = true; busy = false; fbSet(FBK.last, Date.now()); fbSet(FBK.dismiss, 0); fbSet(FBK.snooze, 0); draw(); setTimeout(() => { if (ov.querySelector('.fbthanks')) close(false); }, 3000); }
     catch (e) { busy = false; err = t('Could not send. Try again.'); draw(); }
   };
   const draw = () => {
